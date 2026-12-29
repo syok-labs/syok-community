@@ -1,6 +1,7 @@
 // One work.
 import { el, icon, button } from "./dom.js";
 import { picture, toast, copy, grid } from "./ui.js";
+import { keepWords, leave, MAX_WORDS, takeWords } from "./handover.js";
 import { cards, kindOf, KIND_WORD, makerName, makerLink, num, str, workLink, remixLink } from "./cards.js";
 import { plural } from "./text.js";
 import { json, raw, send, signedIn, signInUrl, ApiError } from "./api.js";
@@ -132,6 +133,17 @@ export async function workPage(route, ctx) {
     from = el("p", { class: "mu sm" }, "Remixed from ", id ? el("a", { class: "line", href: workLink({ id }), title: "Open the first work" }, note2) : note2);
   }
 
+  // ---- Remix: one sentence, then 3D Studio opens with it filled in
+  const wish = el("textarea", { id: "remixSay", maxlength: String(MAX_WORDS), rows: "2", placeholder: "make it a blue robot", title: "One sentence in your own words" });
+  if (signedIn()) wish.value = takeWords(c.id);
+  const remixForm = el("form", { class: "col", onsubmit: (e) => {
+    e.preventDefault();
+    if (!signedIn()) { keepWords(c.id, wish.value); return askSignIn("remix"); }
+    leave("remix", c.id, wish.value); location.href = remixLink(STUDIO, c.id);
+  } }, el("label", { for: "remixSay", text: "What should be different?" }), wish,
+    el("div", null, el("button", { type: "submit", class: "pill dark", title: "Opens this work in 3D Studio with your sentence" }, "Remix in 3D Studio")),
+    el("p", { class: "mu sm", text: "Nothing is paid until you see the price there and say yes." }));
+
   const mLink = makerLink(c);
   const side = el("div", { class: "col" },
     el("h1", { text: name }),
@@ -142,8 +154,7 @@ export async function workPage(route, ctx) {
     from,
     el("div", { class: "row" }, star, el("span", { class: "ct" }, icon("remix"), plural(num(c.remixes), "remix", "remixes")), share),
     el("div", { class: "box" }, el("h2", { text: "Make it yours" }),
-      el("p", { class: "mu sm", text: "It opens in 3D Studio. Press Remix there and say what should be different." }),
-      el("a", { class: "pill dark", href: remixLink(STUDIO, c.id), title: "Opens this work in 3D Studio" }, "Remix in 3D Studio")),
+      remixForm),
     el("div", { class: "rule" }, el("h2", { text: "You may use this" }),
       el("p", { class: "tick" }, icon("check"), el("span", { text: "Use it, change it and sell what you make, as long as you name " + maker + "." })),
       el("p", { class: "mu sm" }, "Licence: ", el("a", { class: "line", href: LICENCE_URL, target: "_blank", rel: "noopener", title: "Read the full licence" }, str(c.licence) || "CC BY 4.0"), "."),

@@ -1,11 +1,12 @@
 // My shared work and my username.
 import { el, button } from "./dom.js";
 import { picture, toast } from "./ui.js";
-import { cards, makerLink, num, str, workLink } from "./cards.js";
+import { cards, makerLink, num, remixLink, str, workLink } from "./cards.js";
 import { plural, STATE_WORD, waitingFor } from "./text.js";
 import { json, send, signedIn } from "./api.js";
 import { head, signInFirst } from "./view-browse.js";
 import { STUDIO } from "./config.js";
+import { leave } from "./handover.js";
 
 function username(profile) {
   const box = el("div", { class: "col" });
@@ -49,12 +50,15 @@ function item(c, removed) {
       try { await send("DELETE", "/m/" + c.id); toast("Removed."); removed(row); }
       catch (e) { toast(e.message); yes.disabled = false; }
     }, "pill dark small");
-    const no = button("Keep it", "Does nothing", () => { actions.replaceChildren(start); start.focus(); }, "pill small");
+    const no = button("Keep it", "Does nothing", () => { actions.replaceChildren(...first); start.focus(); }, "pill small");
     actions.replaceChildren(el("span", { text: "Remove “" + name + "” from the gallery?" }), yes, no);
     no.focus();
   };
   const start = button("Remove", "Take this out of the gallery", ask, "pill small");
-  actions.append(start);
+  // Sent with the card only for a work that can be repaired.
+  const fix = str(c.fix) ? el("a", { class: "pill dark small", href: remixLink(STUDIO, c.id), title: "Opens it in 3D Studio with what is wrong already filled in. You see the price before anything is made", onclick: () => leave("fix", c.id) }, "Fix it for me") : null;
+  const first = fix ? [fix, start] : [start];
+  actions.append(...first);
   const pic = picture(c, "Picture of " + name, 0, { own: !open });
   const facts = [plural(num(c.seen), "view"), plural(num(c.stars), "star"), plural(num(c.remixes), "remix", "remixes")].join(" · ");
   const row = el("div", { class: "mine" }, pic, el("div", { class: "col" },
