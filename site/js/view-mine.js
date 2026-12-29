@@ -6,6 +6,7 @@ import { plural, STATE_WORD, waitingFor } from "./text.js";
 import { json, send, signedIn } from "./api.js";
 import { head, signInFirst } from "./view-browse.js";
 import { STUDIO } from "./config.js";
+import { href } from "./routes.js";
 import { leave } from "./handover.js";
 
 function username(profile) {
@@ -72,10 +73,11 @@ function item(c, removed) {
 
 export async function minePage(ctx) {
   if (!signedIn()) return signInFirst("My shared work", "Sign in to see what you shared.");
-  const [mine, me] = await Promise.all([json("/mine"), json("/me")]);
+  const [mine, me, theme] = await Promise.all([json("/mine"), json("/me"), json("/theme").catch(() => ({}))]);
   const items = cards(mine.items);
   const empty = el("p", { class: "mu", hidden: items.length > 0 }, "You have not shared anything yet. ", el("a", { class: "line", href: STUDIO, title: "Opens 3D Studio" }, "Make something in 3D Studio"), ".");
   const box = el("div", { class: "col" });
   for (const c of items) box.append(item(c, (row) => { row.remove(); if (!box.children.length) empty.hidden = false; }));
-  return { title: "My shared work", nodes: [head("My shared work", ctx), username(me.profile), box, empty] };
+  return { title: "My shared work", nodes: [head("My shared work", ctx), username(me.profile),
+    theme.pick ? el("p", { class: "note" }, "“" + str(theme.pick.name) + "” won the weekly theme. ", el("a", { class: "line", href: href("theme"), title: "Choose one of three themes" }, "Pick the next theme"), ".") : null, box, empty] };
 }

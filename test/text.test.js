@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { plural, waitingFor, endsWord, STATE_WORD } from "../site/js/text.js";
+import { plural, waitingFor, endsWord, enterWord, takesEntries, STATE_WORD } from "../site/js/text.js";
 import { el } from "../site/js/dom.js";
 
 test("server text is only ever put in as text", () => {
@@ -34,4 +34,14 @@ test("plain words", () => {
   assert.equal(endsWord("2027-01-20", now), "Ends 20 Jan");
   assert.equal(endsWord("2026-12-30", now), "Ends today");
   assert.equal(STATE_WORD.returned, "Needs a change");
+});
+test("the theme's days", () => {
+  const now = Date.parse("2026-12-30T12:00:00Z"), t = { until: "2027-01-03", enterBy: "2027-01-01" };
+  assert.equal(enterWord("2027-01-01", now), "Enter until Friday");
+  assert.equal(enterWord("2026-12-30", now), "Last day to enter");
+  assert.equal(enterWord("2026-12-29", now), "");
+  assert.equal(endsWord("nonsense", now), "");
+  assert.equal(takesEntries(t, now), true);
+  assert.equal(takesEntries(t, Date.parse("2027-01-01T23:59:00Z")), true);
+  assert.equal(takesEntries(t, Date.parse("2027-01-02T00:00:00Z")), false);
 });

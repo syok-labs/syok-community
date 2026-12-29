@@ -9,7 +9,7 @@ test("front, search and fixed pages", () => {
   assert.deepEqual(parse("/syok-community/"), { page: "front", q: "" });
   assert.deepEqual(parse("/syok-community"), { page: "front", q: "" });
   assert.deepEqual(parse("/syok-community/", "?q=red%20boat"), { page: "front", q: "red boat" });
-  for (const p of ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review"]) assert.deepEqual(parse(href(p)), { page: p });
+  for (const p of ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review", "theme"]) assert.deepEqual(parse(href(p)), { page: p });
   assert.equal(searchHref("a&b"), "/syok-community/?q=a%26b");
 });
 test("works and makers", () => {
