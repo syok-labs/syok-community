@@ -9,7 +9,7 @@ test("front, search and fixed pages", () => {
   assert.deepEqual(parse("/syok-community/"), { page: "front", q: "" });
   assert.deepEqual(parse("/syok-community"), { page: "front", q: "" });
   assert.deepEqual(parse("/syok-community/", "?q=red%20boat"), { page: "front", q: "red boat" });
-  for (const p of ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars"]) assert.deepEqual(parse(href(p)), { page: p });
+  for (const p of ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review"]) assert.deepEqual(parse(href(p)), { page: p });
   assert.equal(searchHref("a&b"), "/syok-community/?q=a%26b");
 });
 test("works and makers", () => {
@@ -18,7 +18,7 @@ test("works and makers", () => {
   assert.deepEqual(parse("/syok-community/Quiet%20Harbour"), { page: "maker", maker: "Quiet Harbour" });
 });
 test("reserved words and bad addresses are not found", () => {
-  for (const p of ["w/short", "w", "mine/thing", "w/" + id + "/x", "a/b/c", "%E0%A4%A", "a%2Fb", "vendor"]) assert.equal(parse("/syok-community/" + p).page, "notfound", p);
+  for (const p of ["w/short", "w", "mine/thing", "w/" + id + "/x", "a/b/c", "%E0%A4%A", "a%2Fb", "vendor", "review/x"]) assert.equal(parse("/syok-community/" + p).page, "notfound", p);
 });
 test("the server address changes only on localhost, and only to localhost", () => {
   const live = { hostname: "example.org", origin: "https://example.org" }, local = { hostname: "localhost", origin: "http://localhost:4173" };

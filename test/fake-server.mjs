@@ -16,6 +16,11 @@ const pic = (n, a) => { const k = n + "." + a; if (!pictures.has(k)) pictures.se
 const BRIDGE = `window.SyokStudioBridge={signedIn:function(){return /(^|; )signed=1/.test(document.cookie)},authHeader:async function(){return{Authorization:"Bearer fake"}},signInUrl:function(b){return "/app/?return="+encodeURIComponent(b)}};`;
 let profile = { id: "maker" + "0".repeat(20), name: "QuietHarbour482", about: "" };
 
+// the review window: three works wait, one was sent back by the judges
+const verdict = (second) => ({ shape: "ok", safe: "ok", clean: second === "no" ? "red" : "ok", good: "ok", outcome: "founder", reason: "", at: 1, judges: [["Google", "yes"], ["Mistral AI", second], ["Meta", "yes"]].map(([maker, clean]) => ({ model: "sample", maker, shape: "yes", safe: "yes", clean, good: "yes", why: "A made-up answer for testing." })) });
+const inReview = (c, o) => ({ ...c, state: "pending", reason: "", verdict: null, reports: [], parent: "", parent_note: "", looksLike: null, waitingSince: Date.now() - 86_400_000 * 1.2, ...o });
+const waiting = [inReview(CARDS[1], { waitingSince: Date.now() - 86_400_000 * 3.1, looksLike: CARDS[4], parent_note: "Sample lighthouse by QuietHarbour482" }), inReview(CARDS[2]), inReview(CARDS[5])];
+const judged = [inReview(CARDS[7], { state: "returned", reason: "The shape looks wrong: parts seem to be missing.", verdict: { ...verdict("yes"), shape: "return", outcome: "return" } })];
 const theme = () => ({ title: "A home for a tiny creature", words: "Make a small home. Any creature you like may live there.", until: new Date(Date.now() + 4 * 86_400_000).toISOString().slice(0, 10) });
 const sorted = (items, sort) => (sort === "new" ? [...items].sort((a, b) => b.approvedAt - a.approvedAt) : sort === "featured" ? items.filter((c) => c.featured) : sort === "remixed" ? [...items].sort((a, b) => b.remixes - a.remixes) : [...items].sort((a, b) => b.stars - a.stars));
 
@@ -76,6 +81,24 @@ function api(req, res, url, state, signed) {
       return req.on("end", () => { const v = JSON.parse(body || "{}"); if (String(v.name || "").trim().length < 2) return send(400, { ok: false, message: "Type a name of 2 to 30 characters." }); profile = { ...profile, name: v.name.trim(), about: String(v.about || "") }; send(200, { ok: true, profile }); });
     }
     return send(200, { ok: true, profile });
+  }
+  if (a === "review") {
+    if (!founder || !signed) return send(403, { ok: false, message: "Only Syok's review can do that." });
+    if (b === "queue") return send(200, { ok: true, open: false, examPassed: false, starters: { approved: 4, needed: 50 }, items: waiting, history: judged });
+    if (m === "GET" && c === "file") return bytes("model/gltf-binary", FILE);
+    if (b === "reports" && m === "GET") return send(200, { ok: true, items: [{ id: all[6].id, model: all[6], state: "hidden", reports: [{ id: "r1", kind: "mine", words: "This is my own train, the drawing is on my page.", at: 1 }, { id: "r2", kind: "other", words: "", at: 2 }] }] });
+    if (b === "awards" && m === "GET") return send(200, { ok: true, year: 2026, categories: { toys: { candidates: all.slice(0, 3), confirmed: all[1].id }, home: { candidates: [], confirmed: null } } });
+    let body = ""; req.on("data", (d) => (body += d));
+    return req.on("end", () => {
+      const v = JSON.parse(body || "{}"), i = waiting.findIndex((x) => x.id === b), w = waiting[i];
+      if (c === "pictures") {
+        if (!Array.isArray(v.pictures) || v.pictures.length !== 8 || !v.pictures.every((p) => /^\/9j\//.test(p)) || v.sha256 !== w.sha256) return send(400, { ok: false, message: "Send exactly 8 pictures." });
+        w.verdict = i === 1 ? verdict("no") : verdict("yes"); return setTimeout(() => send(200, { ok: true, verdict: w.verdict, state: "pending" }), 300);
+      }
+      if (c === "decide") { if (!v.approve && !v.reason) return send(400, { ok: false, message: "Write a reason first. The maker reads it." }); waiting.splice(i, 1); return send(200, { ok: true, state: v.approve ? "approved" : "rejected" }); }
+      if (b === "feature" && v.on && String(v.why || "").trim().length < 10) return send(400, { ok: false, message: "Write one line that says why you chose it (at least 10 letters)." });
+      return send(200, { ok: true, message: v.on ? "Featured, with a safety copy." : "" });
+    });
   }
   if (a === "awards") return send(200, { ok: true, open: true, year: Number(url.searchParams.get("year")), items: all.length ? [{ category: "toys", model: all[2] }, { category: "vehicles", model: all[6] }] : [] });
   return gone();

@@ -16,3 +16,30 @@ export function selfContained(buf) {
   try { j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, len))); } catch { return false; }
   return [...(j.buffers || []), ...(j.images || [])].every((x) => !x || x.uri === undefined || String(x.uri).indexOf("data:") === 0);
 }
+
+export const MAX_TRIS = 1_000_000;
+/** Reads the list inside a GLB before anything is loaded, for the reviewer. Throws a plain sentence for a file that must not be opened. */
+export function inspect(buf) {
+  const d = new DataView(buf);
+  if (buf.byteLength < 20 || d.getUint32(0, true) !== 0x46546c67 || d.getUint32(4, true) !== 2 || d.getUint32(16, true) !== 0x4e4f534a) throw new Error("This is not a GLB 3D file.");
+  if (buf.byteLength > MAX_FILE) throw new Error("The file is over 30 MB.");
+  const len = d.getUint32(12, true);
+  let j;
+  try { j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, len))); } catch { throw new Error("The list inside this 3D file is damaged."); }
+  if (!selfContained(buf)) throw new Error("The file points to something outside itself, so it was not opened.");
+  for (const e of j.extensionsRequired || []) if (e === "KHR_draco_mesh_compression" || e === "KHR_texture_basisu") throw new Error("The file uses a packing that cannot be pictured here (" + e + ").");
+  const many = () => new Error("The model has more than 1,000,000 triangles."), acc = j.accessors || [];
+  for (const a of acc) if (!(a.count >= 0) || a.count > 3 * MAX_TRIS + 100_000) throw many();
+  let tris = 0;
+  for (const n of j.nodes || []) {
+    const mesh = n.mesh === undefined ? null : (j.meshes || [])[n.mesh];
+    if (!mesh) continue;
+    const one = Object.values(n.extensions?.EXT_mesh_gpu_instancing?.attributes || {})[0], times = one !== undefined && acc[one] ? acc[one].count : 1;
+    for (const p of mesh.primitives || []) {
+      const c = acc[p.indices !== undefined ? p.indices : (p.attributes || {}).POSITION]?.count || 0, mode = p.mode === undefined ? 4 : p.mode;
+      tris += times * (mode === 4 ? Math.floor(c / 3) : mode > 4 ? Math.max(0, c - 2) : 0);
+    }
+  }
+  if (tris > MAX_TRIS) throw many();
+  return { json: j, tris, bin: 20 + len + 8 };
+}

@@ -6,6 +6,7 @@ import { state, dropPictures } from "./ui.js";
 import { browse } from "./view-browse.js";
 import { workPage } from "./view-work.js";
 import { minePage } from "./view-mine.js";
+import { reviewPage } from "./view-review.js";
 import { APP, STUDIO } from "./config.js";
 
 const html = document.documentElement, $ = (id) => document.getElementById(id);
@@ -48,7 +49,7 @@ function drawMenus(current, open) {
   side.replaceChildren();
   tabs.replaceChildren(); bottom.replaceChildren();
   if (open) {
-    for (const m of MENU) {
+    for (const m of [...MENU, ...(state.front?.founder ? ["Syok", ["review", "Review", "shield", "Works waiting for your yes or no"]] : [])]) {
       if (typeof m === "string") { side.append(el("div", { class: "group", text: m })); continue; }
       const [page, label, ic, title, soon] = m;
       side.append(el("a", { class: "nav" + (soon ? " dim" : ""), href: href(page), title, "aria-current": on(page) }, icon(ic), label, soon ? el("span", { class: "soon", text: "Soon" }) : null));
@@ -99,7 +100,8 @@ async function render(focus) {
     if (mine !== turn) return;
     if (front !== state.front) askedAt = Date.now();
     state.front = front;
-    if (front.open !== true && !front.founder) {
+    if (route.page === "review" && !front.founder) { drawMenus(current, front.open === true); page = await reviewPage(); }
+    else if (front.open !== true && !front.founder) {
       drawMenus(current, false);
       page = { title: "Opening soon", nodes: [calm("Opening soon", "Syok Community is a place to share 3D work and make it your own. It is not open yet. Please come back soon.",
         el("a", { class: "pill dark", href: STUDIO, title: "Make something while you wait" }, "Try 3D Studio"))] };
@@ -108,6 +110,7 @@ async function render(focus) {
       if (route.page === "notfound") page = { title: "Not found", nodes: [calm("Page not found", "There is nothing at this address.", el("a", { class: "pill", href: href(), title: "Go to the front page" }, "Go to Home"))] };
       else if (route.page === "work") page = await workPage(route, { go });
       else if (route.page === "mine") page = await minePage({ go });
+      else if (route.page === "review") page = await reviewPage();
       else page = await browse(route, { go });
       if (front.open !== true) page.nodes.unshift(el("p", { class: "note", text: "Only you can see this. The gallery is not open yet." }));
     }

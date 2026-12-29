@@ -2,7 +2,7 @@
 export const BASE = "/syok-community";
 export const ID = /^[a-z0-9]{20,40}$/;
 export const SORTS = { trending: "trending", new: "new", featured: "featured", remixed: "remixed" };
-export const PAGES = ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars"];
+export const PAGES = ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review"];
 /** Words that are never a maker's username. */
 export const RESERVED = new Set([...PAGES, "w", "js", "vendor", "fonts", "index.html"]);
 

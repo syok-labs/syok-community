@@ -55,7 +55,7 @@ function item(c, removed) {
   };
   const start = button("Remove", "Take this out of the gallery", ask, "pill small");
   actions.append(start);
-  const pic = picture(c, "Picture of " + name);
+  const pic = picture(c, "Picture of " + name, 0, { own: !open });
   const facts = [plural(num(c.seen), "view"), plural(num(c.stars), "star"), plural(num(c.remixes), "remix", "remixes")].join(" · ");
   const row = el("div", { class: "mine" }, pic, el("div", { class: "col" },
     el("div", { class: "row" }, open ? el("a", { class: "nm line", href: workLink(c), title: "Open " + name }, name) : el("b", { text: name }),
