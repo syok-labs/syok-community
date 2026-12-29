@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -15,10 +15,11 @@ function files(dir) {
   });
 }
 
-test("no personal Gmail address anywhere", () => {
+test("no personal Gmail address in our own files", () => {
   // written in two pieces, so this file does not match itself
   const gmail = new RegExp("[\\w.+-]+@g" + "mail\\.com", "i");
-  for (const f of files(root)) assert.doesNotMatch(readFileSync(f, "latin1"), gmail, f);
+  // Other people's libraries keep their own copyright lines exactly as they wrote them.
+  for (const f of files(root).filter((x) => !relative(root, x).split(sep).join("/").startsWith("site/vendor/"))) assert.doesNotMatch(readFileSync(f, "latin1"), gmail, f);
 });
 test("every commit uses a no-reply address", (t) => {
   let log;
