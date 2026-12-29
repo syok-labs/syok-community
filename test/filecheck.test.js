@@ -9,6 +9,12 @@ test("only a complete GLB is opened", () => {
   assert.equal(selfContained(buf(cubeGlb("https://elsewhere.example/a.bin"))), false);
   assert.equal(selfContained(new ArrayBuffer(8)), false);
 });
+test("a file with a second, hidden list is not opened", () => {
+  const g = cubeGlb(), other = cubeGlb("https://elsewhere.example/a.bin"), len = other.readUInt32LE(12);
+  const two = buf(Buffer.concat([g, other.subarray(12, 20 + len)]));
+  assert.equal(selfContained(two), false);
+  assert.throws(() => inspect(two), /not opened/);
+});
 test("the reviewer's check refuses a file that must not be opened, in plain words", () => {
   const ok = inspect(buf(cubeGlb()));
   assert.equal(ok.tris, 12);

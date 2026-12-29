@@ -5,7 +5,7 @@ import { cards, kindOf, KIND_WORD, makerName, makerLink, num, str, workLink } fr
 import { plural, waitingFor } from "./text.js";
 import { json, raw, send, signedIn, ApiError, list as listWorks } from "./api.js";
 import { fingerprint, inspect, MAX_FILE } from "./filecheck.js";
-import { megabytes, QUESTIONS, MARK, verdictOf, redMarks, whyNotApprove, reportWord } from "./review.js";
+import { megabytes, QUESTIONS, MARK, verdictOf, redMarks, silent, whyNotApprove, reportWord } from "./review.js";
 import { signInFirst } from "./view-browse.js";
 import { STUDIO } from "./config.js";
 
@@ -121,6 +121,7 @@ export async function reviewPage() {
     if (!verdictOf(c) && !settled(c) && !failed.has(c.id)) ask(c, file, stale);
   }
   function ask(c, file, stale = () => gone || q.items[at] !== c) {
+    c.verdict = null; // nothing is approved on the old answers while the judges look again
     judge(c, file).catch(() => {}).finally(() => { if (stale()) return; paintAngles(c); paintHead(); paintSide(); });
     paintSide();
   }
@@ -161,7 +162,7 @@ export async function reviewPage() {
       from ? el("p", { class: "sm", text: "Remixed from " + from }) : "",
       el("p", { class: "sm", text: waitingFor(c.waitingSince) + (reps ? " · " + plural(reps, "report") : "") }),
       c.looksLike && cards([c.looksLike]).length ? twinBox(c.looksLike) : "",
-      v ? judgesTable(v) : running.has(c.id) ? el("p", { role: "status", text: shots.has(c.id) ? "The three judges are looking…" : "Taking eight pictures…" })
+      v ? el("div", { class: "col" }, judgesTable(v), silent(v) && !settled(c) ? el("div", null, button("Ask the judges again", "One judge did not answer. Takes new pictures and asks all three again", () => ask(c), "pill small")) : "") : running.has(c.id) ? el("p", { role: "status", text: shots.has(c.id) ? "The three judges are looking…" : "Taking eight pictures…" })
         : failed.has(c.id) ? el("div", { class: "col" }, el("p", { class: "err", role: "alert", text: "Not checked: " + failed.get(c.id) }), el("div", null, button("Ask the judges again", "Takes new pictures and asks again", () => ask(c), "pill small"))) : "",
       actions(c, v));
   }
@@ -169,7 +170,7 @@ export async function reviewPage() {
     if (settled(c)) return el("div", { class: "box" }, el("p", { text: "The judges " + (c.state === "blocked" ? "blocked this." : "sent this back.") + " The maker reads: " + str(c.reason) }), button("Next", "Goes to the next work", () => drop(c), "pill dark"));
     const no = whyNotApprove(v, { fileBad, loaded, reason: str(v?.reason) }), msg = el("p", { class: "err", role: "alert" }), box = el("div", { class: "box" });
     const decide = async (approve, reason, b) => {
-      if (deciding) return;
+      if (deciding) { msg.textContent = "Your last answer is still being sent. Press again in a moment."; return; }
       deciding = true; b.disabled = true; msg.textContent = "";
       try {
         await post(c.id + "/decide", { approve, reason }, READ_MS);
@@ -184,7 +185,7 @@ export async function reviewPage() {
         if (!red.length) return decide(true, "", yes);
         const sure = button("Yes, approve it", "Puts it in the gallery", () => decide(true, "", sure), "pill dark");
         const back = button("Go back", "Does nothing", start, "pill");
-        box.replaceChildren(el("p", { text: "One judge said no to: " + red.join(", ") + ". Approve it anyway?" }), el("div", { class: "row" }, sure, back), msg);
+        box.replaceChildren(el("p", { text: (silent(v) ? "One judge did not answer, so this is not sure: " : "One judge said no to: ") + red.join(", ") + ". Approve it anyway?" }), el("div", { class: "row" }, sure, back), msg);
         back.focus();
       }, "pill dark", { disabled: !!no });
       box.replaceChildren(el("div", { class: "row" }, yes, button("Do not accept", "You write one line; the maker reads it", () => refuse().focus(), "pill")), no ? el("p", { class: "mu sm", text: no }) : "", msg);
@@ -206,13 +207,14 @@ export async function reviewPage() {
     return box;
   }
   function drop(c) {
-    const i = q.items.indexOf(c);
+    const i = q.items.indexOf(c), shown = q.items[at] === c;
     if (i >= 0) q.items.splice(i, 1);
     if (settled(c)) q.history.unshift(c);
     if (i >= 0 && i < at) at--;
     shots.delete(c.id);
     at = Math.min(at, Math.max(0, q.items.length - 1));
-    if (tabs.querySelector("[aria-selected=true]")?.dataset.tab === "waiting") paintWork();
+    if (tabs.querySelector("[aria-selected=true]")?.dataset.tab !== "waiting") return;
+    if (shown) paintWork(); else paintHead(); // another work is on the screen: leave it, and what you typed, alone
   }
 
   async function judged(mine) {

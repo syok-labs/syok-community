@@ -9,6 +9,7 @@ export function verdictOf(c) {
   return v && typeof v === "object" && Array.isArray(v.judges) ? v : null;
 }
 /** One judge said no to something that matters: approving needs a second press. */
+export const silent = (v) => !!v && v.judges.some((j) => j && j.failed);
 export const redMarks = (v) => QUESTIONS.filter(([k]) => v[k] === "red").map((q) => q[1]);
 
 /** "" = Approve may be pressed, otherwise why not. The server checks all of it again. */

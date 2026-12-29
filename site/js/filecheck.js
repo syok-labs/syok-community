@@ -6,12 +6,19 @@ export async function fingerprint(buf, subtle = globalThis.crypto && globalThis.
   return Array.from(new Uint8Array(await subtle.digest("SHA-256", buf)), (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+/** The 3D loader reads the LAST list in a file and this check the first, so a file with two lists is refused. */
+function oneList(d, end) {
+  let lists = 0;
+  for (let at = 12; at + 8 <= end; at += 8 + d.getUint32(at, true)) if (d.getUint32(at + 4, true) === 0x4e4f534a) lists++;
+  return lists === 1;
+}
+
 /** A shared model must hold everything itself: a GLB that names files elsewhere would make the browser fetch them. */
 export function selfContained(buf) {
   const d = new DataView(buf);
   if (buf.byteLength < 20 || d.getUint32(0, true) !== 0x46546c67 || d.getUint32(16, true) !== 0x4e4f534a) return false;
   const len = d.getUint32(12, true);
-  if (len > buf.byteLength - 20) return false;
+  if (len > buf.byteLength - 20 || !oneList(d, buf.byteLength)) return false;
   let j;
   try { j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, len))); } catch { return false; }
   return [...(j.buffers || []), ...(j.images || [])].every((x) => !x || x.uri === undefined || String(x.uri).indexOf("data:") === 0);
@@ -26,7 +33,7 @@ export function inspect(buf) {
   const len = d.getUint32(12, true);
   let j;
   try { j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, len))); } catch { throw new Error("The list inside this 3D file is damaged."); }
-  if (!selfContained(buf)) throw new Error("The file points to something outside itself, so it was not opened.");
+  if (!selfContained(buf)) throw new Error("The file points to something outside itself or is not built as it should be, so it was not opened.");
   for (const e of j.extensionsRequired || []) if (e === "KHR_draco_mesh_compression" || e === "KHR_texture_basisu") throw new Error("The file uses a packing that cannot be pictured here (" + e + ").");
   const many = () => new Error("The model has more than 1,000,000 triangles."), acc = j.accessors || [];
   for (const a of acc) if (!(a.count >= 0) || a.count > 3 * MAX_TRIS + 100_000) throw many();
