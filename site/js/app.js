@@ -7,6 +7,7 @@ import { browse } from "./view-browse.js";
 import { workPage } from "./view-work.js";
 import { minePage } from "./view-mine.js";
 import { reviewPage } from "./view-review.js";
+import { themePage } from "./view-theme.js";
 import { APP, STUDIO } from "./config.js";
 
 const html = document.documentElement, $ = (id) => document.getElementById(id);
@@ -38,6 +39,7 @@ phone.addEventListener("change", () => { drawer = false; applyPane(); });
 // ---------------------------------------------------------------- menus
 const MENU = [
   ["", "Home", "home", "The front page"], ["worlds", "Worlds", "globe", "Whole places. Coming soon", true], ["things", "Things", "box", "Single 3D models"], ["films", "Films", "film", "Short films. Coming soon", true],
+  ["theme", "This week’s theme", "cup", "What people make this week, and how to join"],
   "Charts",
   ["trending", "Trending", "trend", "Popular this week"], ["new", "New", "plus", "The newest work"], ["featured", "Featured", "mark", "Picked by Syok"], ["remixed", "Most remixed", "remix", "Remixed the most"], ["best", "Best of the year", "cup", "Yearly winners"],
   "Mine",
@@ -111,6 +113,7 @@ async function render(focus) {
       else if (route.page === "work") page = await workPage(route, { go });
       else if (route.page === "mine") page = await minePage({ go });
       else if (route.page === "review") page = await reviewPage();
+      else if (route.page === "theme") page = await themePage();
       else page = await browse(route, { go });
       if (front.open !== true) page.nodes.unshift(el("p", { class: "note", text: "Only you can see this. The gallery is not open yet." }));
     }

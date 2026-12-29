@@ -3,7 +3,7 @@ import { el, button } from "./dom.js";
 import { card, grid, paged, picture, searchBox, stars, state } from "./ui.js";
 import { cards, kindOf, makerName, str, workLink, remixLink } from "./cards.js";
 import { href } from "./routes.js";
-import { endsWord } from "./text.js";
+import { themeBox } from "./view-theme.js";
 import { search, SEARCH_HEAD } from "./search.js";
 import { json, list, signedIn, signInUrl } from "./api.js";
 import { STUDIO } from "./config.js";
@@ -29,15 +29,6 @@ function hero(c, label) {
   return pic;
 }
 
-function themeBox(t, examples) {
-  return el("section", { class: "theme", "aria-label": "This week's theme" },
-    el("div", { class: "row" }, el("h2", { text: "This week’s theme" }), el("span", { class: "mu sm push", text: endsWord(t.until) })),
-    el("p", { class: "t", text: str(t.title) }),
-    el("p", { class: "mu words", text: str(t.words) }),
-    examples.length ? el("div", { class: "three" }, examples.slice(0, 3).map((c) => el("a", { class: "pic", href: workLink(c), title: "Open " + str(c.name) }, picture(c, str(c.name)).firstChild))) : null,
-    el("a", { class: "pill", href: STUDIO, title: "Opens 3D Studio so you can make something for this theme" }, "Join the theme"));
-}
-
 const section = (title, all, items, rule, names) => el("section", { class: "col" },
   el("div", { class: "sec" }, el("h2", { text: title }), rule ? el("span", { class: "mu sm rule-words", text: rule }) : null,
     el("a", { class: "mu push", href: all, title: "See all: " + title }, "See all")),
@@ -51,11 +42,15 @@ async function front(ctx) {
   const t = f.theme && str(f.theme.title) ? f.theme : null;
   const examples = t ? cards((await list({ sort: "new", theme: "1" }).catch(() => ({ items: [] }))).items) : [];
   const out = [head("Pick one you like. Make it yours.", ctx)];
-  if (big || t) out.push(el("div", { class: "hero" + (big && t ? "" : " one") },
+  const winner = f.winner && cards([f.winner.model]).length ? f.winner : null, box = t || winner;
+  if (big || box) out.push(el("div", { class: "hero" + (big && box ? "" : " one") },
     big ? hero(big, featured.length ? "Featured " + kindOf(big) : "Model of the month") : null,
-    t ? themeBox(t, examples) : null));
+    box ? themeBox(t, winner, examples) : null));
   if (trending.length) out.push(section("Trending", href("trending"), trending, TRENDING_RULE));
   if (fresh.length) out.push(section("New", href("new"), fresh, "", true));
+  // every approved work comes by; not shown while New already holds all of them
+  const turn = cards(rows.turn), shown = new Set(fresh.slice(0, 6).map((c) => c.id));
+  if (turn.some((c) => !shown.has(c.id))) out.push(section("A turn for everyone", href("new"), turn, "Six works at a time, a new six every hour", true));
   if (!trending.length && !fresh.length) out.push(el("p", { class: "mu", text: "Nothing is shared here yet. Yours could be the first: press Share my work." }));
   return { title: "Home", nodes: out };
 }

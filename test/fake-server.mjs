@@ -21,7 +21,10 @@ const verdict = (second) => ({ shape: "ok", safe: "ok", clean: second === "no" ?
 const inReview = (c, o) => ({ ...c, state: "pending", reason: "", verdict: null, reports: [], parent: "", parent_note: "", looksLike: null, waitingSince: Date.now() - 86_400_000 * 1.2, ...o });
 const waiting = [inReview(CARDS[1], { waitingSince: Date.now() - 86_400_000 * 3.1, looksLike: CARDS[4], parent_note: "Sample lighthouse by QuietHarbour482" }), inReview(CARDS[2]), inReview(CARDS[5])];
 const judged = [inReview(CARDS[7], { state: "returned", reason: "The shape looks wrong: parts seem to be missing.", verdict: { ...verdict("yes"), shape: "return", outcome: "return" } })];
-const theme = () => ({ title: "A home for a tiny creature", words: "Make a small home. Any creature you like may live there.", until: new Date(Date.now() + 4 * 86_400_000).toISOString().slice(0, 10) });
+const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+let round = { title: "A home for a tiny creature", words: "Make a small home. Any creature you like may live there." }, entry = null;
+const theme = (state) => (state === "between" ? null : { id: "t1", ...round, until: inDays(state === "voting" ? 1 : 4), enterBy: inDays(state === "voting" ? -1 : 2), entries: 3 });
+const winner = () => ({ title: "Under the mushrooms", model: { ...CARDS[3], why: "Winner of the weekly theme “Under the mushrooms”" } });
 const sorted = (items, sort) => (sort === "new" ? [...items].sort((a, b) => b.approvedAt - a.approvedAt) : sort === "featured" ? items.filter((c) => c.featured) : sort === "remixed" ? [...items].sort((a, b) => b.remixes - a.remixes) : [...items].sort((a, b) => b.stars - a.stars));
 
 function api(req, res, url, state, signed) {
@@ -36,8 +39,8 @@ function api(req, res, url, state, signed) {
   const card = (id) => all.find((x) => x.id === id);
   if (!a) return send(200, !shown ? { ok: true, open: false, founder: false } : {
     ok: true, open, founder, categories: ["animals", "vehicles", "people", "toys", "home", "game"],
-    rows: { trending: sorted(all, "trending").slice(0, 12), new: sorted(all, "new").slice(0, 12), featured: sorted(all, "featured") },
-    month: all[1] || null, theme: all.length ? theme() : null, terms: {},
+    rows: { trending: sorted(all, "trending").slice(0, 12), new: sorted(all, "new").slice(0, 12), featured: sorted(all, "featured"), turn: sorted(all, "remixed").slice(3, 9) },
+    month: all[1] || null, theme: all.length ? theme(state) : null, winner: all.length ? winner() : null, terms: {},
   });
   if (a === "list") {
     const q = (url.searchParams.get("q") || "").toLowerCase();
@@ -45,6 +48,18 @@ function api(req, res, url, state, signed) {
     if (q) items = items.filter((x) => (x.name + " " + x.about).toLowerCase().includes(q));
     if (url.searchParams.get("theme")) items = [all[9], all[10], all[1]].filter(Boolean);
     return send(200, { ok: true, open, items: items.slice(0, 24), next: null });
+  }
+  if (a === "theme") {
+    if (m === "GET") return send(200, { ok: true, open, theme: all.length ? theme(state) : null, entries: all.length && state !== "between" ? [all[9], all[10], all[1]] : [], past: all.length ? [winner()] : [],
+      ...(signed ? { mine: state === "between" || !all.length ? undefined : { entry, can: [all[0].id, all[2].id], takesEntries: state !== "voting" } } : {}),
+      ...(signed && state === "between" ? { pick: { title: "Under the mushrooms", name: "Sample winner", choices: [["boat", "A little boat", "Make a boat for a pond, a river or the sea."], ["clock", "What time is it?", "Make a clock, a watch or a sundial."], ["castle", "A castle in the clouds", "Make a tower, a gate or the whole castle."]].map(([key, title, words]) => ({ key, title, words })) } } : {}) });
+    if (!signed) return need();
+    let body = ""; req.on("data", (d) => (body += d));
+    return req.on("end", () => {
+      const v = JSON.parse(body || "{}");
+      if (b === "enter") { const x = card(v.id); if (!x) return send(409, { ok: false, message: "Only your own work can enter." }); entry = { id: x.id, name: x.name }; return send(200, { ok: true, title: round.title }); }
+      return v.key ? send(200, { ok: true }) : send(400, { ok: false, message: "Choose one of the three themes." });
+    });
   }
   if (a === "at") {
     const theirs = all.filter((x) => x.maker.name === b);

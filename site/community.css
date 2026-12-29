@@ -84,6 +84,15 @@ html.nopane #page{margin-left:0}
 .over p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .theme{border:1px solid var(--ln);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .theme .t{font:500 21px/1.25 var(--serif);overflow-wrap:anywhere}
+.theme .t a{color:inherit;text-decoration:none}
+.theme .t a:hover{text-decoration:underline}
+.themepage .rules{margin:0;padding-left:20px;display:grid;gap:4px}
+.themepage .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.themepage .pick{border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.themepage .pick .pill{margin-top:auto}
+.themepage select.field{flex:0 1 360px;min-width:0}
+.themepage .head h1{margin:2px 0 6px}
+.themepage .grid.single{display:block}
 .theme .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;min-height:96px}
 .theme .three .pic{min-height:96px}
 .theme .pill{margin-top:auto}

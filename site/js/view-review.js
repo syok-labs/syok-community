@@ -289,7 +289,7 @@ export async function reviewPage() {
     const t = f.theme || {}, plus7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), tMsg = el("p", { role: "status" });
     const title = el("input", { class: "field", id: "rvT", maxlength: "60", value: str(t.title), title: "A short title" }), words = el("input", { class: "field", id: "rvW", maxlength: "200", value: str(t.words), title: "One sentence for visitors" }), until = el("input", { class: "field", id: "rvU", type: "date", value: str(t.until) || plus7, title: "The last day of the theme" });
     const saveTheme = async (e, b, clear) => { e?.preventDefault(); b.disabled = true; tMsg.textContent = ""; try { await post("theme", clear ? { clear: true } : { title: title.value, words: words.value, until: until.value }); if (clear) title.value = words.value = ""; tMsg.className = "mu"; tMsg.textContent = clear ? "There is no theme now." : "Theme saved."; } catch (x) { tMsg.className = "err"; tMsg.textContent = x.message; } b.disabled = false; };
-    const save = el("button", { type: "submit", class: "pill dark small", title: "Shows this theme on the front page" }, "Save the theme"), stop = button("No theme", "Takes the theme off the front page", () => saveTheme(null, stop, true), "pill small");
+    const save = el("button", { type: "submit", class: "pill dark small", title: "Shows this theme on the front page" }, "Save the theme"), stop = button("No theme", "Takes the theme off the front page. Syok starts no new one until you save one", () => saveTheme(null, stop, true), "pill small");
 
     // yearly awards
     const awards = el("div", { class: "col" }), year = new Date().getUTCFullYear();
@@ -312,7 +312,7 @@ export async function reviewPage() {
       el("section", { class: "col" }, el("h2", { text: "Featured" }), featured.length ? featured.map(row) : el("p", { class: "mu", text: "Nothing is featured." }),
         el("form", { class: "row", onsubmit: (e) => { e.preventDefault(); find(); } }, el("label", { for: "rvFind", text: "Find a work" }), q1, el("button", { type: "submit", class: "pill small", title: "Looks in the approved works" }, "Search")), found),
       el("section", { class: "row" }, el("h2", { text: "Model of the month:" }), monthName, noMonth),
-      el("form", { class: "box", onsubmit: (e) => saveTheme(e, save) }, el("h2", { text: "This week’s theme" }), el("label", { for: "rvT", text: "Title" }), title, el("label", { for: "rvW", text: "What people should make" }), words, el("label", { for: "rvU", text: "Last day" }), until, el("div", { class: "row" }, save, stop), tMsg),
+      el("form", { class: "box", onsubmit: (e) => saveTheme(e, save) }, el("h2", { text: "This week’s theme" }), el("p", { class: "mu sm", text: (t.id ? plural(num(t.entries), "work") + " entered. Entries close on " + str(t.enterBy) + ". " : "") + "While the gallery is open, a new theme starts by itself each week. Saving here changes the running theme and keeps its entries." }), el("label", { for: "rvT", text: "Title" }), title, el("label", { for: "rvW", text: "What people should make" }), words, el("label", { for: "rvU", text: "Last day" }), until, el("div", { class: "row" }, save, stop), tMsg),
       el("section", { class: "col" }, el("h2", { text: "Awards of " + year }), awards));
     paintAwards();
   }
