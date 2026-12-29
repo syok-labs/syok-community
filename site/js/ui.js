@@ -10,15 +10,15 @@ export const state = { front: null, me: null };
 let urls = [];
 export function dropPictures() { for (const u of urls) URL.revokeObjectURL(u); urls = []; }
 
-/** While the gallery is closed only Syok's reviewer sees pictures, so they are fetched with the sign-in. */
-export function picture(card, alt, n = 0) {
+/** Pictures of approved work in an open gallery are for everybody. All others (`own`: my waiting work, the review window) are fetched with the sign-in. */
+export function picture(card, alt, n = 0, { own = false } = {}) {
   const holder = el("span", { class: "pic" }), img = el("img", { alt, loading: "lazy" });
   holder.append(img);
   const path = str(card.picture).replace(/\/0$/, "/" + n);
   const none = () => { holder.classList.add("none"); img.alt = ""; holder.dispatchEvent(new Event("nopicture")); };
   img.addEventListener("error", none);
   if (!path.startsWith(PREFIX + "/")) queueMicrotask(none);
-  else if (state.front && state.front.open === true) img.src = BASE_URL + path;
+  else if (!own && state.front && state.front.open === true) img.src = BASE_URL + path;
   else raw(path.slice(PREFIX.length)).then(async (r) => { if (!r.ok) return none(); const u = URL.createObjectURL(await r.blob()); urls.push(u); img.src = u; }).catch(none);
   return holder;
 }

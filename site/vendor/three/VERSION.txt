@@ -1,1 +1,1 @@
-three.js 0.186.1 (MIT, see LICENSE), taken from the npm package "three". The only change: in addons/ the import of "three" points to ../../three.module.js, so no import map is needed. Also the e-mail address was taken out of the copyright line in addons/libs/meshopt_decoder.module.js (the name stays).
+three.js 0.186.1 (MIT, see LICENSE), taken from the npm package "three". The only change: in addons/ the import of "three" points to ../../three.module.js, so no import map is needed.
