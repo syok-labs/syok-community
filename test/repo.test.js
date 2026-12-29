@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const git = (...a) => execFileSync("git", ["-C", root, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+function files(dir) {
+  return readdirSync(dir).flatMap((n) => {
+    if (n === ".git" || n === "node_modules") return [];
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? files(p) : [p];
+  });
+}
+
+test("no personal Gmail address anywhere", () => {
+  // written in two pieces, so this file does not match itself
+  const gmail = new RegExp("[\\w.+-]+@g" + "mail\\.com", "i");
+  for (const f of files(root)) assert.doesNotMatch(readFileSync(f, "latin1"), gmail, f);
+});
+test("every commit uses a no-reply address", (t) => {
+  let log;
+  try { log = git("log", "--format=%ae%n%ce"); } catch { return t.skip("no git history"); }
+  const ok = /(noreply@anthropic\.com|@users\.noreply\.github\.com|^noreply@github\.com)$/;
+  for (const mail of log.split("\n").filter(Boolean)) assert.ok(ok.test(mail), "a commit uses another address");
+});

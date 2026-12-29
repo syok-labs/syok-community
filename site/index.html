@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://syok-ai-router.hosehmanagement.workers.dev; connect-src 'self' data: blob: https://*.workers.dev; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Syok Community: free 3D work to make your own</title>
+<meta name="description" content="Look at 3D work people shared, then remix it in Syok 3D Studio.">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="/syok-community/community.css">
+<script src="/syok-3d-studio/bridge.js" defer></script>
+<script src="/syok-header.js" defer></script>
+<script type="module" src="/syok-community/js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div id="top"></div>
+<div id="shell">
+<nav id="side" aria-label="Community"></nav>
+<div id="shade" hidden></div>
+<div id="page">
+<nav id="tabs" aria-label="Kinds of work"></nav>
+<main id="main" tabindex="-1"><p class="mu" role="status">Loading…</p></main>
+</div>
+</div>
+<nav id="bottom" aria-label="Main actions"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p>Syok Community needs JavaScript.</p></noscript>
+</body>
+</html>
