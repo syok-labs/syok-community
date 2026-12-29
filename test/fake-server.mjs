@@ -40,7 +40,7 @@ function api(req, res, url, state, signed) {
   if (!a) return send(200, !shown ? { ok: true, open: false, founder: false } : {
     ok: true, open, founder, categories: ["animals", "vehicles", "people", "toys", "home", "game"],
     rows: { trending: sorted(all, "trending").slice(0, 12), new: sorted(all, "new").slice(0, 12), featured: sorted(all, "featured"), turn: sorted(all, "remixed").slice(3, 9) },
-    month: all[1] || null, theme: all.length ? theme(state) : null, winner: all.length ? winner() : null, terms: {},
+    month: all[1] || null, theme: all.length ? theme(state) : null, winner: all.length ? winner() : null, choosing: state === "between", terms: {},
   });
   if (a === "list") {
     const q = (url.searchParams.get("q") || "").toLowerCase();
@@ -50,7 +50,7 @@ function api(req, res, url, state, signed) {
     return send(200, { ok: true, open, items: items.slice(0, 24), next: null });
   }
   if (a === "theme") {
-    if (m === "GET") return send(200, { ok: true, open, theme: all.length ? theme(state) : null, entries: all.length && state !== "between" ? [all[9], all[10], all[1]] : [], past: all.length ? [winner()] : [],
+    if (m === "GET") return send(200, { ok: true, open, theme: all.length ? theme(state) : null, choosing: state === "between", entries: all.length && state !== "between" ? [all[9], all[10], all[1]] : [], past: all.length ? [winner()] : [],
       ...(signed ? { mine: state === "between" || !all.length ? undefined : { entry, can: [all[0].id, all[2].id], takesEntries: state !== "voting" } } : {}),
       ...(signed && state === "between" ? { pick: { title: "Under the mushrooms", name: "Sample winner", choices: [["boat", "A little boat", "Make a boat for a pond, a river or the sea."], ["clock", "What time is it?", "Make a clock, a watch or a sundial."], ["castle", "A castle in the clouds", "Make a tower, a gate or the whole castle."]].map(([key, title, words]) => ({ key, title, words })) } } : {}) });
     if (!signed) return need();

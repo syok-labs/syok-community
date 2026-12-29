@@ -45,7 +45,7 @@ async function front(ctx) {
   const winner = f.winner && cards([f.winner.model]).length ? f.winner : null, box = t || winner;
   if (big || box) out.push(el("div", { class: "hero" + (big && box ? "" : " one") },
     big ? hero(big, featured.length ? "Featured " + kindOf(big) : "Model of the month") : null,
-    box ? themeBox(t, winner, examples) : null));
+    box ? themeBox(t, winner, examples, f.choosing === true) : null));
   if (trending.length) out.push(section("Trending", href("trending"), trending, TRENDING_RULE));
   if (fresh.length) out.push(section("New", href("new"), fresh, "", true));
   // every approved work comes by; not shown while New already holds all of them

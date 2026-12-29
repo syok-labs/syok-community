@@ -18,9 +18,9 @@ const lastWinner = (w) => {
 };
 
 /** The box on the front page. Between two themes it says that the winner is choosing. */
-export function themeBox(t, winner, examples) {
+export function themeBox(t, winner, examples, choosing) {
   if (!t) return el("section", { class: "theme", "aria-label": "The weekly theme" }, el("h2", { text: "The weekly theme" }),
-    el("p", { class: "t", text: "The next theme starts soon" }), el("p", { class: "mu words", text: "The winner of the last one may choose it." }), lastWinner(winner),
+    el("p", { class: "t", text: choosing ? "The next theme starts soon" : "No theme just now" }), choosing ? el("p", { class: "mu words", text: "The winner of the last one may choose it." }) : null, lastWinner(winner),
     el("a", { class: "pill", href: href("theme"), title: "Winners and rules" }, "See the winners"));
   const open = takesEntries(t);
   return el("section", { class: "theme", "aria-label": "This week’s theme" },
@@ -60,7 +60,7 @@ function myEntry(m, mine, again) {
     catch (e) { msg.textContent = e.message; go.disabled = false; }
   }, "pill dark small");
   box.append(el("label", { for: "enterWhich", text: entry ? "Swap it for another work of yours" : "Enter a work you shared this week" }), el("div", { class: "row" }, list, go), msg,
-    el("p", { class: "mu sm", text: "A work that still waits for review shows here once it is approved." }));
+    el("p", { class: "mu sm", text: "Visitors see your work in the theme once it is approved." }));
   return box;
 }
 
@@ -73,7 +73,7 @@ export async function themePage() {
     const open = t && takesEntries(t);
     out.replaceChildren(...[
       j.pick ? pickBox(j.pick, show) : null,
-      el("div", { class: "head" }, el("div", null, el("p", { class: "mu", text: t ? "This week’s theme" : "The weekly theme" }), el("h1", { text: t ? str(t.title) : "The next theme starts soon" }), t ? el("p", { text: str(t.words) }) : null), open ? joinLink() : null),
+      el("div", { class: "head" }, el("div", null, el("p", { class: "mu", text: t ? "This week’s theme" : "The weekly theme" }), el("h1", { text: t ? str(t.title) : j.choosing ? "The next theme starts soon" : "No theme just now" }), t ? el("p", { text: str(t.words) }) : null), open ? joinLink() : null),
       t ? el("p", { class: "mu", text: [open ? enterWord(t.enterBy) : "Entries are closed", endsWord(t.until), plural(items.length, "work")].filter(Boolean).join(" · ") }) : null,
       el("ol", { class: "rules" }, RULES.map((r) => el("li", { text: r }))),
       el("p", { class: "mu sm", text: "A theme runs until Sunday. Entries close two days earlier. Days end at midnight UTC." }),
