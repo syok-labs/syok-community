@@ -27,3 +27,9 @@ test("every commit uses a no-reply address", (t) => {
   const ok = /(noreply@anthropic\.com|@users\.noreply\.github\.com|^noreply@github\.com)$/;
   for (const mail of log.split("\n").filter(Boolean)) assert.ok(ok.test(mail), "a commit uses another address");
 });
+
+test("every script of the page can be read by the browser", async () => {
+  const { execFileSync } = await import("node:child_process"), { readdirSync } = await import("node:fs"), { fileURLToPath } = await import("node:url");
+  const dir = fileURLToPath(new URL("../site/js/", import.meta.url));
+  for (const f of readdirSync(dir)) execFileSync(process.execPath, ["--check", dir + f], { stdio: "pipe" });
+});

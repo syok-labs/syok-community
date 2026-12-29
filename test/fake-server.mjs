@@ -71,7 +71,7 @@ function api(req, res, url, state, signed) {
   if (a === "mine") {
     if (!signed) return need();
     const states = [["pending", ""], ["returned", "One part is floating. Join it and share again."], ["approved", ""], ["rejected", "It uses a brand logo."], ["hidden", "Hidden while Syok checks a report."]];
-    return send(200, { ok: true, items: states.map(([s, reason], i) => ({ ...all[i], state: s, reason, seen: 40 - i * 7, ...(s === "pending" ? { waitingSince: Date.now() - 2 * 86_400_000 - 60_000 } : {}) })).filter((x) => x.id) });
+    return send(200, { ok: true, items: states.map(([s, reason], i) => ({ ...all[i], state: s, reason, seen: 40 - i * 7, ...(i === 1 || i === 3 ? { fix: "Repair this: one part is floating. Keep everything else the same." } : {}), ...(s === "pending" ? { waitingSince: Date.now() - 2 * 86_400_000 - 60_000 } : {}) })).filter((x) => x.id) });
   }
   if (a === "me") {
     if (!signed) return need();
