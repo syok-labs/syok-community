@@ -61,7 +61,7 @@ function item(c, removed) {
   const first = fix ? [fix, start] : [start];
   actions.append(...first);
   const pic = picture(c, "Picture of " + name, 0, { own: !open });
-  const facts = [plural(num(c.seen), "view"), plural(num(c.stars), "star"), plural(num(c.remixes), "remix", "remixes")].join(" · ");
+  const facts = [plural(num(c.seen), "view"), plural(num(c.stars), "star"), plural(num(c.remixes), "remix", "remixes"), num(c.used) ? "used by " + num(c.used) : ""].filter(Boolean).join(" · ");
   const row = el("div", { class: "mine" }, pic, el("div", { class: "col" },
     el("div", { class: "row" }, open ? el("a", { class: "nm line", href: workLink(c), title: "Open " + name }, name) : el("b", { text: name }),
       el("span", { class: "state " + (STATE_WORD[state] ? state : ""), text: STATE_WORD[state] || "Waiting" })),
