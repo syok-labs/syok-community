@@ -8,6 +8,7 @@ import { json, list, send } from "./api.js";
 import { coming, findWords } from "./seasons.js";
 
 const STATE = { now: ["Showing now", "approved"], soon: ["Coming", "pending"], over: ["Over", ""] };
+const UTC_HERE = new Date(Date.UTC(2027, 0, 1)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 const post = (body) => send("POST", "/review/collections", body);
 
 /** Fills `body`. `still()` is false when another tab was opened meanwhile. */
@@ -26,13 +27,19 @@ export async function collectionsTab(body, still) {
         el("div", { class: "row", id: "rcNew" }, fresh.map((s) => button(s.title, s.run ? "Next: " + daysWord(s.run.from, s.run.until) : "You type the days", () => edit({ title: s.title, words: s.words, ...(s.run || {}) }), "pill small")),
           button("Something else", "Start with an empty form", () => edit({}), "pill small"))),
       el("section", { class: "col" }, el("h2", { text: "Your collections" }), all.length ? all.map((c) => {
-        const [word, cls] = STATE[c.state] || STATE.over;
+        const [word, cls] = c.state === "now" && !num(c.count) ? ["Empty", "pending"] : STATE[c.state] || STATE.over;
         return el("div", { class: "mine" }, cards(c.items)[0] ? picture(cards(c.items)[0], "", 0, { own: true }) : null, el("div", { class: "col grow" },
           el("div", { class: "row" }, el("b", { text: str(c.title) }), el("span", { class: "state " + cls, text: word })),
           el("p", { class: "mu sm", text: daysWord(c.from, c.until) + " · " + plural(num(c.count), "work") }),
           num(c.count) ? null : el("p", { class: "sm", text: "Visitors see it only when it has a work." }),
-          el("div", { class: "row" }, button("Change", "Change its words, its days and its works", () => edit(c), "pill small"))));
+          el("div", { class: "row" }, button("Change", "Change its words, its days and its works", () => load(c), "pill small"))));
       }) : el("p", { class: "mu", text: "You have made none yet." })));
+  }
+  /** The list holds a few works of each; all of them come with the collection itself. */
+  async function load(c) {
+    open = c; paint(el("p", { class: "mu", role: "status", text: "Loading…" }));
+    try { const r = await json("/collections/" + c.id); if (open === c) { keep(r.collection); edit(r.collection); } }
+    catch (x) { if (open === c) paint(back(), el("p", { class: "err", role: "alert", text: x.message })); }
   }
   const keep = (c) => { all = [c, ...all.filter((x) => x.id !== c.id)].sort((a, b) => (a.from < b.from ? 1 : -1)); };
 
@@ -49,12 +56,12 @@ export async function collectionsTab(body, still) {
     } }, el("h2", { text: c.id ? "The words and the days" : "A new collection" }),
       el("label", { for: "rcT", text: "Title" }), title, el("label", { for: "rcW", text: "One sentence for visitors" }), words,
       el("div", { class: "row" }, el("label", { for: "rcF", text: "First day" }), from, el("label", { for: "rcU", text: "Last day" }), until),
-      el("p", { class: "mu sm", text: (c.from || c.id ? "" : "This occasion moves each year, or is your own: choose the days. ") + "It comes to the front page on the first day and leaves after the last one, by itself. Days end at midnight UTC. Its own page stays." }),
+      el("p", { class: "mu sm", text: (c.from || c.id ? "" : "This occasion moves each year, or is your own: choose the days. ") + "It comes to the front page on the first day and leaves after the last one, by itself. Days begin and end at midnight UTC, " + UTC_HERE + " your time. Its own page stays." }),
       el("div", { class: "row" }, save, el("span", { class: "mu sm", id: "rcSaid", role: "status" })), msg);
     if (!c.id) return paint(back(), form);
 
     const inside = el("div", { class: "col" }), found = el("div", { class: "col" }), said = el("p", { class: "err", role: "alert" }), box = el("input", { class: "field", type: "search", maxlength: "60", "aria-label": "Search the approved works", title: "Type plain words" });
-    let now = cards(c.items), offers = [];
+    let now = cards(c.items), offers = [], asked = 0;
     const line = (w, label, tip, on) => el("div", { class: "mine" }, picture(w, "Picture of " + str(w.name), 0, { own: true }), el("div", { class: "col grow" },
       el("div", { class: "row" }, el("a", { class: "nm line", href: workLink(w), title: "Open " + str(w.name) }, str(w.name)), el("span", { class: "mu", text: "by " + makerName(w) })),
       el("div", { class: "row" }, button(label, tip, async (e) => {
@@ -68,16 +75,18 @@ export async function collectionsTab(body, still) {
       found.replaceChildren(...(rest.length ? rest.map((w) => line(w, "Put it in", "Adds it to this collection", true)) : [el("p", { class: "mu", text: offers.length ? "All of them are in." : "No approved work fits these words." })]));
     };
     const look = async (terms) => {
+      const mine = ++asked;
       said.textContent = ""; found.replaceChildren(el("p", { class: "mu", role: "status", text: "Searching…" }));
       try {
         const got = (await Promise.all(terms.map((q) => list({ sort: "new", q })))).flatMap((j) => cards(j.items).slice(0, 12)), once = new Map(got.map((w) => [w.id, w]));
-        if (open !== c) return;
+        if (open !== c || mine !== asked) return; // a newer search is on its way
         offers = [...once.values()].slice(0, 24); lists();
-      } catch (x) { if (open === c) found.replaceChildren(el("p", { class: "err", text: x.message })); }
+      } catch (x) { if (open === c && mine === asked) found.replaceChildren(el("p", { class: "err", text: x.message })); }
     };
     const remove = button("Delete this collection", "Deletes the collection. The works stay in the gallery", () => {
       const yes = button("Yes, delete it", "This can not be undone", async () => { yes.disabled = true; try { await post({ id: c.id, clear: true }); all = all.filter((x) => x.id !== c.id); if (open === c) overview(); } catch (x) { said.textContent = x.message; yes.disabled = false; } }, "pill small");
-      remove.replaceWith(el("span", { class: "row" }, el("span", { text: "Delete “" + str(c.title) + "”? Its works stay in the gallery." }), yes, button("Keep it", "Closes this question", () => edit(c), "pill small")));
+      const ask = el("span", { class: "row" }, el("span", { text: "Delete “" + str(c.title) + "”? Its works stay in the gallery." }), yes, button("Keep it", "Closes this question", () => ask.replaceWith(remove), "pill small"));
+      remove.replaceWith(ask);
     }, "pill small");
     paint(back(el("a", { class: "pill small", href: collectionHref(c.id), title: "Opens the page visitors see" }, "See its page")), form, said, inside,
       el("section", { class: "col" }, el("h2", { text: "Works that may fit" }),

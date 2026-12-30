@@ -9,7 +9,7 @@ export const SEASONS = [
   { title: "Valentine’s Day", words: "Hearts, flowers and small gifts.", days: ["02-01", "02-15"], find: ["heart", "rose", "flower", "gift", "chocolate", "bear", "love"] },
   { title: "Halloween", words: "Pumpkins, ghosts and friendly monsters.", days: ["10-10", "11-01"], find: ["pumpkin", "ghost", "witch", "bat", "monster", "skeleton", "spider"] },
   { title: "Christmas", words: "Trees, presents and snow.", days: ["12-01", "12-26"], find: ["christmas", "santa", "reindeer", "snow", "gift", "sled", "candy"] },
-  { title: "Lunar New Year", words: "Lanterns, lions and good luck.", day: ["2027-02-06", "2028-01-26"], before: 21, after: 14, find: ["lantern", "dragon", "lion", "envelope", "goat", "firecracker", "drum"] },
+  { title: "Lunar New Year", words: "Lanterns, lions and good luck.", day: ["2027-02-06", "2028-01-26"], before: 21, after: 14, find: ["lantern", "dragon", "lion", "envelope", "fan", "firecracker", "drum"] },
   { title: "Hari Raya", words: "Lamps, sweets and open doors.", day: ["2027-03-10"], before: 14, after: 14, find: ["lamp", "ketupat", "lantern", "cookie", "crescent", "drum", "star"] },
   { title: "Mid-Autumn Festival", words: "Lanterns, mooncakes and a full moon.", day: ["2027-09-15"], before: 21, after: 3, find: ["mooncake", "lantern", "rabbit", "moon", "teapot", "tea", "pomelo"] },
   { title: "Deepavali", words: "Lights, colours and patterns.", day: ["2027-10-28"], before: 14, after: 7, find: ["lamp", "candle", "peacock", "elephant", "flower", "sweet", "light"] },

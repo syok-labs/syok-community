@@ -108,7 +108,7 @@ function api(req, res, url, state, signed) {
   }
   if (a === "review") {
     if (!founder || !signed) return send(403, { ok: false, message: "Only Syok's review can do that." });
-    if (b === "collections" && m === "GET") return send(200, { ok: true, items: shelves.map((s) => shelfOut(s, 60)) });
+    if (b === "collections" && m === "GET") return send(200, { ok: true, items: shelves.map((s) => shelfOut(s, 4)) });
     if (b === "queue") return send(200, { ok: true, open: false, examPassed: false, starters: { approved: 4, needed: 50 }, items: waiting, history: judged });
     if (m === "GET" && c === "file") return bytes("model/gltf-binary", FILE);
     if (b === "reports" && m === "GET") return send(200, { ok: true, items: [{ id: all[6].id, model: all[6], state: "hidden", reports: [{ id: "r1", kind: "mine", words: "This is my own train, the drawing is on my page.", at: 1 }, { id: "r2", kind: "other", words: "", at: 2 }] }] });
