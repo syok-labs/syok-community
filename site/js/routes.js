@@ -1,8 +1,9 @@
 // Real addresses under /syok-community/. No page or network code here, so it can be tested in Node.
 export const BASE = "/syok-community";
 export const ID = /^[a-z0-9]{20,40}$/;
+const COLLECTION = /^(?=.{1,90}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SORTS = { trending: "trending", new: "new", featured: "featured", remixed: "remixed" };
-export const PAGES = ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review", "theme"];
+export const PAGES = ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review", "theme", "collections"];
 /** Words that are never a maker's username. */
 export const RESERVED = new Set([...PAGES, "w", "js", "vendor", "fonts", "index.html"]);
 
@@ -16,6 +17,7 @@ export function parse(pathname, search = "") {
   const [a, b] = parts;
   if (!a || (a === "index.html" && parts.length === 1)) return { page: "front", q };
   if (a === "w") return parts.length === 2 && ID.test(b) ? { page: "work", id: b } : { page: "notfound" };
+  if (a === "collections" && parts.length === 2) return COLLECTION.test(b) ? { page: "collection", id: b } : { page: "notfound" };
   if (RESERVED.has(a)) return parts.length === 1 && PAGES.includes(a) ? { page: a } : { page: "notfound" };
   if (parts.length === 1) return { page: "maker", maker: a };
   if (parts.length === 2) return { page: "work", maker: a, work: b };
@@ -23,4 +25,6 @@ export function parse(pathname, search = "") {
 }
 
 export const href = (page = "") => BASE + "/" + page;
+/** The address of a collection, or "" when its id is not one. */
+export const collectionHref = (id) => (typeof id === "string" && COLLECTION.test(id) ? href("collections/" + id) : "");
 export const searchHref = (q) => href() + (q ? "?q=" + encodeURIComponent(q) : "");

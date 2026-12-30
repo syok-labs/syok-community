@@ -61,6 +61,7 @@ html.nopane #page{margin-left:0}
 
 .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .head h1{margin-right:auto}
+.head .titled{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
 .search{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--l2);border-radius:16px;width:250px}
 .search:focus-within{outline:2px solid #3b63d8;outline-offset:1px}
 .search input{border:0;outline:0;background:none;width:100%;min-width:0}
@@ -97,6 +98,9 @@ html.nopane #page{margin-left:0}
 .theme .three .pic{min-height:96px}
 .theme .pill{margin-top:auto}
 
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin-bottom:3px;background:var(--pic)}
+.quad .pic{border-radius:0;min-height:0}
+.quad .pic:only-child{grid-column:1/-1}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .grid.all{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .work .grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -160,6 +164,7 @@ textarea{min-height:70px;resize:vertical}
 button.left{text-align:left}
 .grow{flex:1}
 .review form.row .field{width:260px;flex:0 1 260px}
+.review input[type=date].field{width:auto}
 .review .box{max-width:760px}
 .calm{max-width:560px;margin:48px auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .center{display:flex;justify-content:center}

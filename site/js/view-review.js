@@ -6,6 +6,7 @@ import { plural, waitingFor } from "./text.js";
 import { json, raw, send, signedIn, ApiError, list as listWorks } from "./api.js";
 import { fingerprint, inspect, MAX_FILE } from "./filecheck.js";
 import { megabytes, QUESTIONS, MARK, verdictOf, redMarks, silent, whyNotApprove, reportWord } from "./review.js";
+import { collectionsTab } from "./review-collections.js";
 import { signInFirst } from "./view-browse.js";
 import { STUDIO } from "./config.js";
 
@@ -34,7 +35,7 @@ export async function reviewPage() {
   const endView = () => { stopView?.(); stopView = null; };
 
   // ---------------------------------------------------------------- the tabs
-  const TABS = [["waiting", "Waiting", "Works that need your yes or no", waiting], ["reports", "Reports", "What people told Syok", reports], ["front", "Front page", "Featured, theme, model of the month, awards", frontTab], ["judged", "Sent back by the judges", "What the judges turned down by themselves", judged]];
+  const TABS = [["waiting", "Waiting", "Works that need your yes or no", waiting], ["reports", "Reports", "What people told Syok", reports], ["front", "Front page", "Featured, theme, model of the month, awards", frontTab], ["collections", "Collections", "Works for a season or a festival", (mine) => collectionsTab(body, () => mine === turn && !gone)], ["judged", "Sent back by the judges", "What the judges turned down by themselves", judged]];
   const tabs = el("div", { class: "row", role: "tablist", "aria-label": "Review" }, TABS.map(([id, label, title]) => button(label, title, () => show(id), "pill", { role: "tab", "data-tab": id, "aria-selected": "false" })));
   async function show(id) {
     const mine = ++turn;
