@@ -4,6 +4,7 @@ import { card, grid, paged, picture, searchBox, stars, state } from "./ui.js";
 import { cards, kindOf, makerName, str, workLink, remixLink } from "./cards.js";
 import { href } from "./routes.js";
 import { themeBox } from "./view-theme.js";
+import { good, shelf } from "./view-collections.js";
 import { search, SEARCH_HEAD } from "./search.js";
 import { json, list, signedIn, signInUrl } from "./api.js";
 import { STUDIO } from "./config.js";
@@ -46,6 +47,7 @@ async function front(ctx) {
   if (big || box) out.push(el("div", { class: "hero" + (big && box ? "" : " one") },
     big ? hero(big, featured.length ? "Featured " + kindOf(big) : "Model of the month") : null,
     box ? themeBox(t, winner, examples, f.choosing === true) : null));
+  for (const c of good(f.collections && f.collections.now)) out.push(shelf(c)); // the season's own works, only on its days
   if (trending.length) out.push(section("Trending", href("trending"), trending, TRENDING_RULE));
   if (fresh.length) out.push(section("New", href("new"), fresh, "", true));
   // every approved work comes by; not shown while New already holds all of them

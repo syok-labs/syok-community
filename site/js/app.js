@@ -8,6 +8,7 @@ import { workPage } from "./view-work.js";
 import { minePage } from "./view-mine.js";
 import { reviewPage } from "./view-review.js";
 import { themePage } from "./view-theme.js";
+import { collectionPage, collectionsPage } from "./view-collections.js";
 import { APP, STUDIO } from "./config.js";
 
 const html = document.documentElement, $ = (id) => document.getElementById(id);
@@ -40,6 +41,7 @@ phone.addEventListener("change", () => { drawer = false; applyPane(); });
 const MENU = [
   ["", "Home", "home", "The front page"], ["worlds", "Worlds", "globe", "Whole places. Coming soon", true], ["things", "Things", "box", "Single 3D models"], ["films", "Films", "film", "Short films. Coming soon", true],
   ["theme", "This week’s theme", "cup", "What people make this week, and how to join"],
+  ["collections", "Collections", "shelf", "Works for a season or a festival"],
   "Charts",
   ["trending", "Trending", "trend", "Popular this week"], ["new", "New", "plus", "The newest work"], ["featured", "Featured", "mark", "Picked by Syok"], ["remixed", "Most remixed", "remix", "Remixed the most"], ["best", "Best of the year", "cup", "Yearly winners"],
   "Mine",
@@ -54,6 +56,7 @@ function drawMenus(current, open) {
     for (const m of [...MENU, ...(state.front?.founder ? ["Syok", ["review", "Review", "shield", "Works waiting for your yes or no"]] : [])]) {
       if (typeof m === "string") { side.append(el("div", { class: "group", text: m })); continue; }
       const [page, label, ic, title, soon] = m;
+      if (page === "collections" && !state.front?.collections?.any) continue; // nothing to look at yet
       side.append(el("a", { class: "nav" + (soon ? " dim" : ""), href: href(page), title, "aria-current": on(page) }, icon(ic), label, soon ? el("span", { class: "soon", text: "Soon" }) : null));
     }
     for (const [page, label, title, soon] of [["", "All", "The front page"], ["worlds", "Worlds", "Coming soon", true], ["things", "Things", "Single 3D models"], ["films", "Films", "Coming soon", true]])
@@ -85,7 +88,7 @@ function mountHeader() {
 }
 
 // ---------------------------------------------------------------- pages
-const NAV_OF = { front: "", things: "things", work: "things", maker: "things" };
+const NAV_OF = { front: "", things: "things", work: "things", maker: "things", collection: "collections" };
 const calm = (title, words, ...more) => el("div", { class: "calm" }, el("h1", { text: title }), el("p", { text: words }), more);
 
 async function render(focus) {
@@ -114,6 +117,8 @@ async function render(focus) {
       else if (route.page === "mine") page = await minePage({ go });
       else if (route.page === "review") page = await reviewPage();
       else if (route.page === "theme") page = await themePage();
+      else if (route.page === "collections") page = await collectionsPage();
+      else if (route.page === "collection") page = await collectionPage(route.id);
       else page = await browse(route, { go });
       if (front.open !== true) page.nodes.unshift(el("p", { class: "note", text: "Only you can see this. The gallery is not open yet." }));
     }

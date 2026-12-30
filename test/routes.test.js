@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parse, searchHref, href } from "../site/js/routes.js";
+import { collectionHref, parse, searchHref, href } from "../site/js/routes.js";
 import { apiBase, API } from "../site/js/config.js";
 
 const id = "abcdefghij0123456789";
@@ -9,8 +9,14 @@ test("front, search and fixed pages", () => {
   assert.deepEqual(parse("/syok-community/"), { page: "front", q: "" });
   assert.deepEqual(parse("/syok-community"), { page: "front", q: "" });
   assert.deepEqual(parse("/syok-community/", "?q=red%20boat"), { page: "front", q: "red boat" });
-  for (const p of ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review", "theme"]) assert.deepEqual(parse(href(p)), { page: p });
+  for (const p of ["worlds", "things", "films", "trending", "new", "featured", "remixed", "best", "mine", "stars", "review", "theme", "collections"]) assert.deepEqual(parse(href(p)), { page: p });
   assert.equal(searchHref("a&b"), "/syok-community/?q=a%26b");
+});
+test("collections", () => {
+  assert.deepEqual(parse("/syok-community/collections/lunar-new-year-2027"), { page: "collection", id: "lunar-new-year-2027" });
+  for (const bad of ["A", "a--b", "-a", "a%20b", "a".repeat(91), "a/b", "%2e%2e"]) assert.deepEqual(parse("/syok-community/collections/" + bad), { page: "notfound" });
+  assert.equal(collectionHref("christmas-2026"), "/syok-community/collections/christmas-2026");
+  for (const bad of ["", null, "../x", "javascript:1", "A"]) assert.equal(collectionHref(bad), "");
 });
 test("works and makers", () => {
   assert.deepEqual(parse("/syok-community/w/" + id), { page: "work", id });
