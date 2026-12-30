@@ -58,5 +58,6 @@ export const CARDS = NAMES.map((name, i) => {
     remixedFrom: i === 2 ? { id: "sample" + "0".repeat(18), note: "Sample lighthouse by QuietHarbour482" } : null,
     picture: `/v1/community3d/m/${id}/picture/0`, size: glb.length, tris: 12, sha256: sha, address: maker.name + "/" + slug(name),
     ...(i === 0 ? { why: "Picked because it is a clear example to start from." } : {}),
+    ...(i === 1 ? { used: 12, uses: [{ id: "sample" + "0".repeat(18), note: "Sample lighthouse by QuietHarbour482" }, { id: "", note: "Sample <b>kite</b> by Gone" }] } : {}),
   };
 });

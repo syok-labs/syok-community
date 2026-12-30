@@ -133,6 +133,13 @@ export async function workPage(route, ctx) {
     from = el("p", { class: "mu sm" }, "Remixed from ", id ? el("a", { class: "line", href: workLink({ id }), title: "Open the first work" }, note2) : note2);
   }
 
+  // Shared works inside this one: every maker is named, also when the work itself is gone.
+  const inside = Array.isArray(c.uses) ? c.uses.filter((x) => x && str(x.note)) : [];
+  const parts = inside.length ? el("p", { class: "mu sm", id: "uses" }, "Made with: ", ...inside.flatMap((x, i) => {
+    const id = cards([{ id: x.id }]).length ? x.id : "";
+    return [i ? ", " : "", id ? el("a", { class: "line", href: workLink({ id }), title: "Open this work" }, str(x.note)) : str(x.note)];
+  })) : null;
+
   // ---- Remix: one sentence, then 3D Studio opens with it filled in
   const wish = el("textarea", { id: "remixSay", maxlength: String(MAX_WORDS), rows: "2", placeholder: "make it a blue robot", title: "One sentence in your own words" });
   if (signedIn()) wish.value = takeWords(c.id);
@@ -152,7 +159,8 @@ export async function workPage(route, ctx) {
       el("span", { class: "mu", text: kind })),
     str(c.about) ? el("p", { text: c.about }) : null,
     from,
-    el("div", { class: "row" }, star, el("span", { class: "ct" }, icon("remix"), plural(num(c.remixes), "remix", "remixes")), share),
+    parts,
+    el("div", { class: "row" }, star, el("span", { class: "ct" }, icon("remix"), plural(num(c.remixes), "remix", "remixes")), num(c.used) ? el("span", { class: "ct", title: "People who placed this in something of their own" }, "Used by " + num(c.used)) : null, share),
     el("div", { class: "box" }, el("h2", { text: "Make it yours" }),
       remixForm),
     el("div", { class: "rule" }, el("h2", { text: "You may use this" }),
