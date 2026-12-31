@@ -21,7 +21,7 @@ export function helperBox(search, reload) {
       el("div", { class: "row" }, act("Show what is waiting", "Loads the waiting works again", async () => { await reload(); paint((await json("/review/helper")).pass); }, "pill dark small"), act("End it now", "Claude can add nothing more", set(null), "pill small")), msg,
     ] : [
       el("h2", { text: "Let Claude bring in the finished starter models?" }),
-      el("p", { text: "For two hours, Claude can add models to your waiting list. Nothing else: it can not approve, change or delete anything. Press Allow only if Claude gave you this link in your own chat." }),
+      el("p", { text: "For two hours, Claude can add models to your waiting list. Nothing else: it can not approve, change or delete anything. Press Allow only if Claude gave you this link in your own chat, with these last six letters and numbers: " + code.slice(-6) + ". An earlier permission ends." }),
       el("div", { class: "row" }, act("Allow", "Claude may add starter models for two hours", set(code), "pill dark small")), msg,
     ]));
   }
