@@ -21,3 +21,5 @@ export function whyNotApprove(v, { fileBad, loaded, reason }) {
   return loaded ? "" : "You can approve when the real file is on the screen.";
 }
 export const megabytes = (n) => (n < 100_000 ? "under 0.1 MB" : (n / 1048576).toFixed(1) + " MB");
+/** The fingerprint in a helper's link (?helper=...), or "". */
+export const codeIn = (search) => { const c = new URLSearchParams(search).get("helper") || ""; return /^[0-9a-f]{32}$/.test(c) ? c : ""; };

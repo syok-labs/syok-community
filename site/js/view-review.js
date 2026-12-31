@@ -7,6 +7,7 @@ import { json, raw, send, signedIn, ApiError, list as listWorks } from "./api.js
 import { fingerprint, inspect, MAX_FILE } from "./filecheck.js";
 import { megabytes, QUESTIONS, MARK, verdictOf, redMarks, silent, whyNotApprove, reportWord } from "./review.js";
 import { collectionsTab } from "./review-collections.js";
+import { helperBox } from "./review-helper.js";
 import { signInFirst } from "./view-browse.js";
 import { STUDIO } from "./config.js";
 
@@ -319,5 +320,5 @@ export async function reviewPage() {
   }
 
   show("waiting");
-  return { title: "Review", nodes: [el("h1", { text: "Review" }), tabs, body], leave: () => { gone = true; if (all) all.stop = true; endView(); } };
+  return { title: "Review", nodes: [el("h1", { text: "Review" }), helperBox(location.search, () => show("waiting")), tabs, body], leave: () => { gone = true; if (all) all.stop = true; endView(); } };
 }
