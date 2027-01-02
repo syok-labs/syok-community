@@ -132,7 +132,7 @@ function api(req, res, url, state, signed) {
         return send(200, { ok: true, collection: shelfOut(s, 60) });
       }
       if (c === "pictures") {
-        if (!Array.isArray(v.pictures) || v.pictures.length !== 8 || !v.pictures.every((p) => /^\/9j\//.test(p)) || v.sha256 !== w.sha256) return send(400, { ok: false, message: "Send exactly 8 pictures." });
+        if (v.camera !== 2 || !Array.isArray(v.pictures) || v.pictures.length !== 8 || !v.pictures.every((p) => /^\/9j\//.test(p)) || v.sha256 !== w.sha256) return send(400, { ok: false, message: "Send exactly 8 pictures." });
         w.verdict = i === 1 ? verdict("no") : verdict("yes"); return setTimeout(() => send(200, { ok: true, verdict: w.verdict, state: "pending" }), 300);
       }
       if (c === "decide") { if (!v.approve && !v.reason) return send(400, { ok: false, message: "Write a reason first. The maker reads it." }); waiting.splice(i, 1); return send(200, { ok: true, state: v.approve ? "approved" : "rejected" }); }

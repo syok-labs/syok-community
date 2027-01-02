@@ -12,7 +12,7 @@ import { signInFirst } from "./view-browse.js";
 import { STUDIO } from "./config.js";
 
 const REASONS = ["The model is broken or has parts missing.", "This looks like a known brand or character. Please share your own idea.", "This is not suitable for the gallery.", "The quality is not good enough yet. Please improve it and share it again."];
-const SIDES = ["Front", "Front left", "Left", "Back left", "Back", "Back right", "Right", "Front right"];
+const SIDES = ["Front", "Front left, from below", "Left", "Back left, from above", "Back", "Back right, from below", "Right", "Front right, from above"];
 const JUDGES_MS = 150_000, READ_MS = 90_000;
 const post = (path, body, wait) => send("POST", "/review/" + path, body, wait);
 
@@ -54,10 +54,10 @@ export async function reviewPage() {
     if (running.has(c.id)) return running.get(c.id);
     failed.delete(c.id);
     const p = (async () => {
-      const { eightPictures } = await import("./eight.js");
+      const { CAMERA, eightPictures } = await import("./eight.js");
       const pictures = await eightPictures(await (file || realFile(c)));
       shots.set(c.id, pictures);
-      const r = await post(c.id + "/pictures", { pictures, sha256: c.sha256 }, JUDGES_MS);
+      const r = await post(c.id + "/pictures", { camera: CAMERA, pictures, sha256: c.sha256 }, JUDGES_MS);
       // A refusal without a state comes only from a judge that did not answer: Syok kept nothing, and the work is still unchecked.
       if (!r.verdict || (r.state === undefined && r.verdict.outcome !== "founder")) { c.verdict = null; throw new Error("A judge did not answer. Try again."); }
       c.verdict = r.verdict; c.state = r.state || c.state; c.reason = c.state === "pending" ? "" : r.verdict.reason;
