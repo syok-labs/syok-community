@@ -14,10 +14,12 @@ import { STUDIO } from "./config.js";
 const REASONS = ["The model is broken or has parts missing.", "This looks like a known brand or character. Please share your own idea.", "This is not suitable for the gallery.", "The quality is not good enough yet. Please improve it and share it again."];
 const SIDES = ["Front", "Front left, from below", "Left", "Back left, from above", "Back", "Back right, from below", "Right", "Front right, from above"];
 const JUDGES_MS = 150_000, READ_MS = 90_000;
+/** A model of up to 30 MB on a slow line: the patience for getting the file itself. */
+const FILE_MS = 360_000;
 const post = (path, body, wait) => send("POST", "/review/" + path, body, wait);
 
 async function realFile(c) {
-  const r = await raw("/review/" + c.id + "/file", { wait: READ_MS });
+  const r = await raw("/review/" + c.id + "/file", { wait: FILE_MS });
   if (!r.ok) { const j = await r.json().catch(() => null); throw new ApiError(str(j && j.message) || "The file could not be fetched. Try again.", r.status); }
   const buf = await r.arrayBuffer();
   if (buf.byteLength > MAX_FILE) throw new Error("The file is over 30 MB.");
