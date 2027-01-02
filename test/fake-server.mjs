@@ -25,7 +25,7 @@ const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(
 let round = { title: "A home for a tiny creature", words: "Make a small home. Any creature you like may live there." }, entry = null;
 const theme = (state) => (state === "between" ? null : { id: "t1", ...round, until: inDays(state === "voting" ? 1 : 4), enterBy: inDays(state === "voting" ? -1 : 2), entries: 3 });
 const winner = () => ({ title: "Under the mushrooms", model: { ...CARDS[3], why: "Winner of the weekly theme “Under the mushrooms”" } });
-let helper = null;
+let helper = null, tester = null;
 const shelfOf = (id, title, words, from, until, works) => ({ id, title, words, from: inDays(from), until: inDays(until), works });
 let shelves = [shelfOf("new-year-2027", "New Year", "Fireworks, clocks and fresh starts.", -4, 11, [2, 5, 7, 0, 9]), shelfOf("christmas-2026", "Christmas", "Trees, presents and snow.", -29, -4, [4, 1, 8]), shelfOf("lunar-new-year-2027", "Lunar New Year", "Lanterns, lions and good luck.", 17, 52, [])];
 const shelfOut = (s, most) => { const t = inDays(0); return { id: s.id, title: s.title, words: s.words, from: s.from, until: s.until, state: s.from > t ? "soon" : s.until < t ? "over" : "now", count: s.works.length, items: s.works.map((n) => CARDS[n]).slice(0, most) }; };
@@ -110,7 +110,7 @@ function api(req, res, url, state, signed) {
   if (a === "review") {
     if (!founder || !signed) return send(403, { ok: false, message: "Only Syok's review can do that." });
     if (b === "collections" && m === "GET") return send(200, { ok: true, items: shelves.map((s) => shelfOut(s, 4)) });
-    if (b === "helper" && m === "GET") return send(200, { ok: true, pass: helper });
+    if (b === "helper" && m === "GET") return send(200, { ok: true, pass: helper, test: tester });
     if (b === "queue") return send(200, { ok: true, open: false, examPassed: false, starters: { approved: 4, needed: 50 }, items: waiting, history: judged });
     if (m === "GET" && c === "file") return bytes("model/gltf-binary", FILE);
     if (b === "reports" && m === "GET") return send(200, { ok: true, items: [{ id: all[6].id, model: all[6], state: "hidden", reports: [{ id: "r1", kind: "mine", words: "This is my own train, the drawing is on my page.", at: 1 }, { id: "r2", kind: "other", words: "", at: 2 }] }] });
@@ -118,6 +118,7 @@ function api(req, res, url, state, signed) {
     let body = ""; req.on("data", (d) => (body += d));
     return req.on("end", () => {
       const v = JSON.parse(body || "{}"), i = waiting.findIndex((x) => x.id === b), w = waiting[i];
+      if (b === "helper" && v.kind === "test") { tester = v.code ? { code: v.code, until: Date.now() + 28_800_000, left: 272_727 } : null; return send(200, { ok: true, test: tester }); }
       if (b === "helper") { helper = v.code ? { code: v.code, until: Date.now() + 7_200_000, left: 60 } : null; return send(200, { ok: true, pass: helper }); }
       if (b === "collections") {
         let s = shelves.find((x) => x.id === v.id);
