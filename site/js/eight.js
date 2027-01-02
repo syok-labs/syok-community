@@ -6,7 +6,11 @@ import { RoomEnvironment } from "../vendor/three/addons/environments/RoomEnviron
 import { MeshoptDecoder } from "../vendor/three/addons/libs/meshopt_decoder.module.js";
 import { inspect, MAX_TRIS } from "./filecheck.js";
 
-const SIZE = 640, MAX_PICTURE = 300 * 1024, FOV = 30, TILT = (15 * Math.PI) / 180;
+const SIZE = 640, MAX_PICTURE = 300 * 1024, FOV = 30;
+/** Degrees above the floor. Two look from BELOW: there no leg or wheel can hide behind another one. */
+const HEIGHT = [15, -50, 15, 35, 15, -50, 15, 35];
+/** Syok refuses pictures of another camera (src/c3d/judges.ts). Change it there, here and in 3D Studio's app/mesh3d-review.js together. */
+export const CAMERA = 2;
 /** Turning 45 degrees at a time, towards the model's own left. */
 export const SIDES = ["front", "front-left", "left", "back-left", "back", "back-right", "right", "front-right"];
 
@@ -62,7 +66,7 @@ async function load(buf) {
   } catch (e) { free(wrap); throw e; }
 }
 
-const direction = (i) => { const a = (i * Math.PI) / 4; return new THREE.Vector3(Math.sin(a) * Math.cos(TILT), Math.sin(TILT), Math.cos(a) * Math.cos(TILT)); };
+const direction = (i) => { const a = (i * Math.PI) / 4, t = (HEIGHT[i] * Math.PI) / 180; return new THREE.Vector3(Math.sin(a) * Math.cos(t), Math.sin(t), Math.cos(a) * Math.cos(t)); };
 /** One distance for all eight views, so the box round the model fits in every one of them. */
 function distance(half) {
   const k = Math.tan((FOV * Math.PI) / 360) * 0.92;
